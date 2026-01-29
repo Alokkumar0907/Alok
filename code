@@ -1,0 +1,97 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAX 100
+#define SIZE 1000
+
+typedef struct {
+    char data[MAX][SIZE];
+    int top;
+} Stack;
+
+/* Initialize Stack */
+void init(Stack *s) {
+    s->top = -1;
+}
+
+/* Check */
+int isEmpty(Stack *s) {
+    return s->top == -1;
+}
+
+int isFull(Stack *s) {
+    return s->top == MAX - 1;
+}
+
+/* Push */
+void push(Stack *s, char text[]) {
+    if (isFull(s)) return;
+    s->top++;
+    strcpy(s->data[s->top], text);
+}
+
+/* Pop */
+void pop(Stack *s, char text[]) {
+    if (isEmpty(s)) return;
+    strcpy(text, s->data[s->top]);
+    s->top--;
+}
+
+int main() {
+    Stack undoStack, redoStack;
+    char currentText[SIZE] = "";
+    char newText[SIZE];
+    int choice;
+
+    init(&undoStack);
+    init(&redoStack);
+
+    while (1) {
+        printf("\n====== SIMPLE TEXT EDITOR ======\n");
+        printf("Current Text: %s\n", currentText);
+        printf("\n1. Insert Text");
+        printf("\n2. Undo");
+        printf("\n3. Redo");
+        printf("\n4. Exit");
+        printf("\nEnter choice: ");
+        scanf("%d", &choice);
+        getchar(); // clear newline
+
+        switch (choice) {
+            case 1:
+                printf("Enter new text: ");
+                fgets(newText, SIZE, stdin);
+                newText[strcspn(newText, "\n")] = '\0';
+
+                push(&undoStack, currentText); // save current for undo
+                strcpy(currentText, newText);
+
+                init(&redoStack); // clear redo after new insert
+                break;
+
+            case 2:
+                if (!isEmpty(&undoStack)) {
+                    push(&redoStack, currentText);
+                    pop(&undoStack, currentText);
+                } else {
+                    printf("Nothing to undo!\n");
+                }
+                break;
+
+            case 3:
+                if (!isEmpty(&redoStack)) {
+                    push(&undoStack, currentText);
+                    pop(&redoStack, currentText);
+                } else {
+                    printf("Nothing to redo!\n");
+                }
+                break;
+
+            case 4:
+                return 0;
+
+            default:
+                printf("Invalid choice!\n");
+        }
+    }
+}
